@@ -1106,17 +1106,19 @@ function invPanel(key, o) {
   </div>`;
 }
 
+/* Naming note: the figure worked out from the counts is "Actual sales" (stored as assumedAuto/assumedOv),
+   and the figure typed from the report is "Assumed sales" (stored as `actual`). Variance = assumed − actual. */
 function reconSales(key, two) {
-  const actualHint = key === 'active' ? 'From the lottery terminal report' : 'From the register (POS) report';
+  const reportHint = key === 'active' ? 'From the lottery terminal report' : 'From the register (POS) report';
   const addHint = key === 'active'
     ? `Packs activated today<br><button type="button" class="chip" data-act="use-activations" hidden></button>`
     : 'Stock received today';
   return `<div class="recon${two ? ' two' : ''}">
     ${rl('Previous total', `<span data-out="${key}.prevNote" data-f="text"></span>`, autoIn(`${key}.prevOv`, `${key}.prevAuto`, {label: 'Previous total'}))}
     ${rl('Additions', addHint, moneyIn(`${key}.additions`, {label: 'Additions'}))}
-    ${rl('Assumed sales', `<span data-out="${key}.formula" data-f="text"></span>`, autoIn(`${key}.assumedOv`, `${key}.assumedAuto`, {label: 'Assumed sales'}))}
-    ${rl('Actual sales', actualHint, moneyIn(`${key}.actual`, {label: 'Actual sales'}))}
-    ${varRow(key, 'Actual − assumed · minus means short')}
+    ${rl('Actual sales', `<span data-out="${key}.formula" data-f="text"></span>`, autoIn(`${key}.assumedOv`, `${key}.assumedAuto`, {label: 'Actual sales'}))}
+    ${rl('Assumed sales', reportHint, moneyIn(`${key}.actual`, {label: 'Assumed sales'}))}
+    ${varRow(key, 'Assumed − actual · minus means short')}
   </div>`;
 }
 
@@ -1203,7 +1205,7 @@ function summaryHTML() {
       <div class="sum-row total"><span></span><span class="n">Total</span><span class="v" data-out="deposit.total" data-empty="—"></span></div>
     </div>
     <div class="sum-sec">
-      <div class="sum-h"><span>Variances</span><em>actual − assumed</em></div>
+      <div class="sum-h"><span>Variances</span><em>assumed − actual</em></div>
       ${['active', 'inactive', 'stamps', 'other', 'transit'].map(k => varLine(k)).join('')}${varLine('coupons', true)}
     </div>
     <div class="sum-act">
@@ -1472,7 +1474,7 @@ function sheetHTML(L, c) {
   const SR = (label, val, cls = '') => `<div class="sr${cls ? ' ' + cls : ''}"><span>${label}</span><span>${fv(val)}</span></div>`;
   const SIG = '<div class="sg"><span>Signature</span><span></span></div>';
   const floatRow = (S, num) => R(q(S.floats?.n), 'Floats', m(S.floats?.amt), num);
-  const salesFoot = (S, cs) => `<div class="sm">${SR('Total', cs.has ? money$(cs.total) : '', 'tot')}${SR('Additions', m(S.additions))}${SR('Assumed Sales', m(cs.assumed))}${SR('Actual Sales', m(S.actual))}${SR('Variance (+/−)', sg(cs.variance), 'var')}</div>${SIG}`;
+  const salesFoot = (S, cs) => `<div class="sm">${SR('Total', cs.has ? money$(cs.total) : '', 'tot')}${SR('Additions', m(S.additions))}${SR('Assumed Sales', m(S.actual))}${SR('Actual Sales', m(cs.assumed))}${SR('Variance (+/−)', sg(cs.variance), 'var')}</div>${SIG}`;
   const lotRows = (S, cs) => S.rows.map((r, i) => R(q(r.qty), money$(r.price), m(cs.rows[i]), true)).join('');
 
   const RW = (label, val) => `<div class="pr"><span class="pd wide">${esc(label)}</span><span class="pv">${fv(val)}</span></div>`;
@@ -1548,7 +1550,7 @@ function checksHTML() {
   for (const k of INV) {
     const x = C[k];
     if (x.variance) out.push([x.variance < 0 ? 'bad' : 'warn', `${NAMES[k]} ${signed(x.variance)}`]);
-    else if (x.has && x.variance == null) out.push(['todo', `${NAMES[k]}: ${k === 'inactive' || x.assumed == null ? 'needs previous total' : 'needs actual sales'}`]);
+    else if (x.has && x.variance == null) out.push(['todo', `${NAMES[k]}: ${k === 'inactive' || x.assumed == null ? 'needs previous total' : 'needs assumed sales'}`]);
   }
   const K = C.coupons;
   if (K.variance) out.push([K.variance < 0 ? 'bad' : 'warn', `$10 coupons ${plainSigned(K.variance)}`]);

@@ -20,8 +20,8 @@ It then opens in its own window, with its own icon, like any other program. Save
 
 - **Safe counts.** Choose **TellerMate receipts** (the printout leaves a box in each safe count column to staple the receipt) or **Enter counts** (type coins and bills; each count is checked against the expected safe float).
 - **Daily deposit.** Store and Post Office bag numbers, amounts, total and deposit time.
-- **Lottery** (Active and In-Active Offline), **Stamps**, **Transit**, **Other** (garbage bags) and **$10 Shoppers Drug Mart coupons.** Enter the counts and the app works out the totals, assumed sales and variances.
-- **Previous totals fill in automatically** from the day before, so assumed sales and variances need no extra math.
+- **Lottery** (Active and In-Active Offline), **Stamps**, **Transit**, **Other** (garbage bags) and **$10 Shoppers Drug Mart coupons.** Enter the counts and the app works out the totals, actual sales and variances.
+- **Previous totals fill in automatically** from the day before, so actual sales and variances need no extra math.
 - **Preview & Print** shows the form exactly as it prints and flags any variance or missing number first.
 - **History** of saved days, plus **Export / Import backup**.
 
@@ -29,7 +29,7 @@ It then opens in its own window, with its own icon, like any other program. Save
 
 1. Open the link. It starts on today's date.
 2. Fill in the sections. Press **Enter** to jump to the next count. Click a section's header to fold it away; a folded section still shows its total or variance.
-3. Enter **Actual sales** from the sales reports to get the variances.
+3. Enter **Assumed sales** from the sales reports. The app works out **Actual sales** from the counts and shows the variance.
 4. Press **Preview & Print**, staple the TellerMate receipts if you use them, and sign.
 
 ## Settings
