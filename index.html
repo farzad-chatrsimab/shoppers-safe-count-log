@@ -468,13 +468,14 @@ dialog::backdrop{background:rgba(18,22,44,.52);-webkit-backdrop-filter:blur(3px)
 #print-root{display:none}
 @page{size:letter landscape;margin:0}
 .sheet{--fill:#13286B;--rule:#A6A6A6;--rh:12.4pt;--rmax:16pt;--sh:12.6pt;--qw:.42in;--aw:.76in;width:11in;height:8.5in;padding:.34in .38in .22in;background:#fff;color:#000;font-family:var(--font);font-size:7.6pt;line-height:1.1;display:flex;flex-direction:column;overflow:hidden;font-variant-numeric:tabular-nums;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sheet .sh-head{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;height:.5in;padding-bottom:5pt}
-.sheet .sh-date{display:flex;align-items:flex-end;gap:5pt;font-weight:800;font-size:10.5pt}
+/* Header is one line: the title and logo are no taller than the Date line, so the date's top is the top of the page. */
+.sheet .sh-head{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;padding-bottom:6pt}
+.sheet .sh-date{display:flex;align-items:flex-end;gap:5pt;font-weight:800;font-size:10.5pt;line-height:1}
 .sheet .sh-date .dv{width:1.4in;text-align:center;padding-bottom:1.5pt;line-height:1;border-bottom:.6pt solid #000}
 .sheet .sh-date .fv{font-size:10pt}
-.sheet .sh-title{font-size:18pt;font-weight:800;letter-spacing:-.01em;line-height:1;padding-bottom:3pt}
-.sheet .sh-brand{justify-self:end;text-align:right;line-height:1;padding-bottom:2pt}
-.sheet .sh-brand img{display:block;height:.4in;width:auto}
+.sheet .sh-title{font-size:13pt;font-weight:800;letter-spacing:-.01em;line-height:1;padding-bottom:1.5pt}
+.sheet .sh-brand{justify-self:end;line-height:0}
+.sheet .sh-brand img{display:block;height:13pt;width:auto}
 .sheet .tbl{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.13fr;border:1.2pt solid #000}
 .sheet .tbl.t-top{flex:none;height:3.06in;--rh:11.8pt;--rmax:13pt}
 .sheet .tbl.t-bot{flex:1;min-height:0;border-top:0}
