@@ -198,7 +198,7 @@ input[type=time].in{text-align:left;padding-right:6px}
 /* inventory panels */
 .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 @media (max-width:900px){.split{grid-template-columns:1fr}}
-.panel{--cols:minmax(0,1.2fr) minmax(64px,.75fr) minmax(98px,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.panel{--cols:minmax(0,1.1fr) minmax(112px,.95fr) minmax(92px,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
 .panel-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 12px 16px;background:var(--soft);border-bottom:1px solid var(--line)}
 .panel-t{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;letter-spacing:-.01em}
 .panel-s{font-size:12px;color:var(--muted);margin-top:1px}
@@ -213,6 +213,24 @@ input[type=time].in{text-align:left;padding-right:6px}
 .lbl-ed>.field{flex:0 0 86px}
 .amt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;padding-right:2px}
 .amt.is-empty{color:var(--faint);font-weight:500}
+/* − count + steppers */
+.step{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:center;height:38px;border:1px solid var(--line-2);border-radius:10px;background:#fff;overflow:hidden;transition:border-color .12s,box-shadow .12s,background .12s}
+.step:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(203,51,59,.12)}
+.step .in{height:36px;border:0;border-radius:0;box-shadow:none!important;background:transparent;text-align:center;padding:0 2px}
+.step .in.invalid{background:var(--bad-50)}
+.stp{display:flex;align-items:center;justify-content:center;height:100%;padding:0;border:0;background:transparent;color:var(--muted);font-size:18px;font-weight:600;line-height:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:background .12s,color .12s}
+.stp:hover{background:var(--soft);color:var(--ink)}
+.stp:active{background:#FBEAEB;color:var(--red)}
+.stp.minus{border-right:1px solid var(--row)}
+.stp.plus{border-left:1px solid var(--row)}
+/* counts carried over from an earlier day, not changed yet */
+.in.cf{color:#5B6B9A;font-style:italic}
+.step:has(.in.cf){background:#F6F8FD}
+.carry{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;padding:7px 10px;border-radius:9px;background:#EEF2FB;color:#3A4A7A;font-size:12px;font-weight:600;line-height:1.3}
+.carry[hidden]{display:none}
+.carry svg{width:14px;height:14px;flex:none}
+.carry .sp{flex:1}
+.carry .link-btn{font-size:12px}
 .subh{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--red);padding:12px 0 0}
 .tcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
 @media (max-width:760px){.tcols{grid-template-columns:1fr}}
@@ -467,8 +485,9 @@ dialog::backdrop{background:rgba(18,22,44,.52);-webkit-backdrop-filter:blur(3px)
 /* ============ Printed form (Letter, landscape) ============ */
 #print-root{display:none}
 @page{size:letter landscape;margin:0}
-.sheet{--fill:#13286B;--rule:#A6A6A6;--rh:12.4pt;--rmax:16pt;--sh:12.6pt;--qw:.42in;--aw:.76in;width:11in;height:8.5in;padding:.34in .38in .22in;background:#fff;color:#000;font-family:var(--font);font-size:7.6pt;line-height:1.1;display:flex;flex-direction:column;overflow:hidden;font-variant-numeric:tabular-nums;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-/* Header is one line: the title and logo are no taller than the Date line, so the date's top is the top of the page. */
+.sheet{--fill:#13286B;--rule:#A6A6A6;--rh:12.4pt;--rmax:16pt;--sh:12.6pt;--qw:.42in;--aw:.76in;width:11in;height:8.5in;padding:.72in .38in .22in;background:#fff;color:#000;font-family:var(--font);font-size:7.6pt;line-height:1.1;display:flex;flex-direction:column;overflow:hidden;font-variant-numeric:tabular-nums;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* The top .72in stays blank for the binder's punch holes.
+   Header is one line: the title and logo are no taller than the Date line, so the date's top is the top of the page. */
 .sheet .sh-head{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;padding-bottom:6pt}
 .sheet .sh-date{display:flex;align-items:flex-end;gap:5pt;font-weight:800;font-size:10.5pt;line-height:1}
 .sheet .sh-date .dv{width:1.4in;text-align:center;padding-bottom:1.5pt;line-height:1;border-bottom:.6pt solid #000}
@@ -727,7 +746,7 @@ const RECEIPT_ART = svg('<path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 7
 /* ============ The form's structure ============ */
 const STORE_KEY = 'sdm-safe-count-log/v1';
 const UI_KEY = 'sdm-safe-count-log/ui';
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.1';
 /* Safe counts are either TellerMate receipts (the printout leaves a box for each) or typed in by hand. */
 const SAFE_KEYS = ['s1', 's2', 's3', 's4'];
 const SAFE = {
@@ -834,11 +853,31 @@ function applyDefaultsToDay(L) {
   const fresh = newLog(L.date);
   for (const k of INV) {
     const old = L[k].rows;
-    const rows = fresh[k].rows.map(r => { const o = old.find(x => x.id === r.id); return o ? {...r, qty: o.qty, amt: o.amt} : r; });
+    const rows = fresh[k].rows.map(r => { const o = old.find(x => x.id === r.id); return o ? {...r, qty: o.qty, amt: o.amt, cf: o.cf} : r; });
     for (const o of old) if (!rows.some(r => r.id === o.id) && (o.qty != null || o.amt != null)) rows.push(o);
     if (k === 'active' || k === 'inactive') rows.sort((a, b) => a.price - b.price);
     L[k].rows = rows;
   }
+}
+
+/* Counts carry over: a new day starts each lottery, stamps, other and transit row at the last count saved for it,
+   so you only adjust what sold. Carried rows are marked (cf) until they're changed. */
+const ROW_BIND = /^(active|inactive|stamps|other|transit)\.rows\.(\d+)\.(qty|amt)$/;
+function carrySource(L, k) {
+  return Object.keys(store.logs).filter(d => d < L.date && invTotals(store.logs[d][k]).has).sort().pop() || null;
+}
+function carryCounts(L, k, d) {
+  const src = store.logs[d]?.[k]?.rows || [];
+  let n = 0;
+  for (const r of L[k].rows) {
+    const o = src.find(x => x.id === r.id);
+    if (!o || (o.qty == null && o.amt == null)) continue;
+    r.qty = o.qty ?? null;
+    if (r.price == null) r.amt = o.amt ?? null;
+    r.cf = true; n++;
+  }
+  if (n) L[k].carried = d;
+  return n;
 }
 
 function newLog(date) {
@@ -854,6 +893,7 @@ function newLog(date) {
   L.safeMode = store.settings.safeMode || 'receipt';
   const prev = Object.keys(store.logs).filter(d => d < date).sort().pop();
   if (prev) { L.safeMode = store.logs[prev].safeMode || L.safeMode; L.carriedFrom = prev; }
+  for (const k of INV) { const d = carrySource(L, k); if (d) carryCounts(L, k, d); }
   return L;
 }
 
@@ -1077,9 +1117,10 @@ function invLine(key, r, i, editing) {
   const amount = r.price != null
     ? `<div class="amt" data-out="${key}.rows.${i}" data-empty="—"></div>`
     : moneyIn(`${b}.amt`, {label: `${name} amount`});
-  return `<div class="iline">${label}${countIn(`${b}.qty`, {nav: `${key}-q`, label: `${name} count`})}${amount}</div>`;
+  return `<div class="iline">${label}${stepIn(`${b}.qty`, {nav: `${key}-q`, label: `${name} count`})}${amount}</div>`;
 }
 
+const stepIn = (b, o = {}) => `<div class="step"><button type="button" class="stp minus" data-d="-1" tabindex="-1" aria-label="One less">−</button>${countIn(b, o)}<button type="button" class="stp plus" data-d="1" tabindex="-1" aria-label="One more">+</button></div>`;
 const floatsLine = key => `<div class="iline floats"><div class="lbl">Floats<small>number of floats · total</small></div>${countIn(`${key}.floats.n`, {label: 'Number of floats'})}${moneyIn(`${key}.floats.amt`, {label: 'Floats total'})}</div>`;
 const colhead = '<div class="colhead"><span>Item</span><span>Count</span><span>Amount</span></div>';
 
@@ -1101,7 +1142,7 @@ function invPanel(key, o) {
       <div><div class="panel-t">${o.title} <span class="dot" data-st="${key}.status"></span></div><div class="panel-s">${o.sub}</div></div>
       ${o.edit ? `<button type="button" class="link-btn" data-act="edit" data-k="${key}">${ed ? IC.check + ' Done' : IC.pencil + ' Edit prices'}</button>` : ''}
     </div>
-    <div class="lines">${lines}</div>
+    <div class="lines"><div class="carry" data-carry="${key}" hidden></div>${lines}</div>
     <div class="panel-sum"><span>Total on hand</span><b data-out="${key}.totalIf" data-empty="—"></b></div>
     ${o.recon === 'stock' ? reconStock(key) : reconSales(key, o.wide)}
   </div>`;
@@ -1334,9 +1375,25 @@ function refresh() {
     chip.hidden = !show;
     if (show) chip.textContent = `Use today’s activations (${money$(a)})`;
   }
+  updateCarryNotes();
   syncInputs();
   if ($('#dlg-preview').open) paintPreview();
   queueSheet();
+}
+
+function updateCarryNotes() {
+  for (const el of $$('[data-carry]')) {
+    const k = el.dataset.carry, S = log[k], left = S.rows.filter(r => r.cf).length;
+    let html = '';
+    if (left && S.carried) {
+      html = `${IC.reset}<span>Counts from ${esc(fmtShort(S.carried))} · ${left} not changed yet — use − / + for what sold</span><span class="sp"></span><button type="button" class="link-btn" data-act="carry-clear" data-k="${k}">Clear counts</button>`;
+    } else if (!invTotals(S).has && !demo) {
+      const d = carrySource(log, k);
+      if (d) html = `${IC.info}<span>No counts yet</span><span class="sp"></span><button type="button" class="link-btn" data-act="carry-fill" data-k="${k}">Start from ${esc(fmtShort(d))}’s counts</button>`;
+    }
+    el.hidden = !html;
+    setHTML(el, html);
+  }
 }
 
 /* ============ Motion helpers ============ */
@@ -1389,6 +1446,8 @@ function updateRing() {
 function syncInputs() {
   const active = document.activeElement;
   for (const el of $$('#content [data-bind]')) {
+    const m = ROW_BIND.exec(el.dataset.bind);
+    if (m) el.classList.toggle('cf', !!log[m[1]].rows[+m[2]]?.cf);
     if (el === active) continue;
     el.classList.remove('invalid');
     const v = get(log, el.dataset.bind), kind = el.dataset.kind;
@@ -1800,6 +1859,8 @@ document.addEventListener('input', e => {
   el.classList.remove('invalid');
   const before = get(log, el.dataset.bind);
   set(log, el.dataset.bind, v);
+  const rm = ROW_BIND.exec(el.dataset.bind);
+  if (rm) delete log[rm[1]].rows[+rm[2]].cf;
   if (el.hasAttribute('data-rerender') && (before == null) !== (v == null)) rerenderAfterChange = true;
   if (el.dataset.auto) { el.parentElement.classList.toggle('is-manual', v != null); el.parentElement.classList.remove('is-auto'); }
   touched();
@@ -1854,6 +1915,41 @@ document.addEventListener('keydown', e => {
   if (next) next.focus(); else el.blur();
 });
 
+/* − / + buttons: tap for one, hold to keep going. They don't take focus, so typing and Enter work as before. */
+function stepCount(inp, d) {
+  const b = inp.dataset.bind, cur = get(log, b);
+  if (cur == null && d < 0) return false;
+  const v = Math.max(0, (cur ?? 0) + d);
+  if (v === cur) return false;
+  set(log, b, v);
+  const rm = ROW_BIND.exec(b);
+  if (rm) delete log[rm[1]].rows[+rm[2]].cf;
+  inp.value = String(v);
+  inp.classList.remove('invalid', 'cf');
+  touched(); refresh();
+  return true;
+}
+let stepTimer = null;
+const stopStep = () => { clearTimeout(stepTimer); stepTimer = null; };
+document.addEventListener('pointerdown', e => {
+  const btn = e.target.closest('.stp');
+  if (!btn || e.button > 0) return;
+  e.preventDefault();
+  const inp = btn.parentElement.querySelector('input'), d = Number(btn.dataset.d);
+  if (!stepCount(inp, d)) return;
+  let wait = 160;
+  const again = () => { if (stepCount(inp, d)) stepTimer = setTimeout(again, wait = Math.max(45, wait * .88)); };
+  stepTimer = setTimeout(again, 420);
+});
+for (const t of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(t, stopStep);
+document.addEventListener('pointerout', e => { if (e.target.closest?.('.stp')) stopStep(); });
+document.addEventListener('keydown', e => {
+  if ((e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || !e.target.matches?.('.step .in')) return;
+  e.preventDefault();
+  stepCount(e.target, e.key === 'ArrowUp' ? 1 : -1);
+  selectAll(e.target);
+});
+
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b) return;
@@ -1874,6 +1970,10 @@ document.addEventListener('click', e => {
     }
     case 'edit': ui.edit[k] = !ui.edit[k]; renderCard(PANEL_CARD[k]); break;
     case 'clear-ov': set(log, k, null); touched(); refresh(); break;
+    case 'carry-clear':
+      for (const r of log[k].rows) if (r.cf) { r.qty = null; if (r.price == null) r.amt = null; delete r.cf; }
+      delete log[k].carried; touched(); refresh(); toast(`${NAMES[k]} counts cleared`); break;
+    case 'carry-fill': { const d = carrySource(log, k); if (d && carryCounts(log, k, d)) { touched(); refresh(); } break; }
     case 'use-activations': log.active.additions = log.inactive.activations; touched(); refresh(); break;
     case 'now': log.deposit.time = nowHM(); touched(); refresh(); break;
     case 'prev-day': openDate(addDays(curDate, -1)); break;

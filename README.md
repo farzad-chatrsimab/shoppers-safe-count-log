@@ -21,7 +21,9 @@ It then opens in its own window, with its own icon, like any other program. Save
 - **Safe counts.** Choose **TellerMate receipts** (the printout leaves a box in each safe count column to staple the receipt) or **Enter counts** (type coins and bills; each count is checked against the expected safe float).
 - **Daily deposit.** Store and Post Office bag numbers, amounts, total and deposit time.
 - **Lottery** (Active and In-Active Offline), **Stamps**, **Transit**, **Other** (garbage bags) and **$10 Shoppers Drug Mart coupons.** Enter the counts and the app works out the totals, actual sales and variances.
+- **Counts carry over.** A new day starts every lottery, stamps, other and transit row at the last saved count, shown in blue italics until you change it. Use the **− / +** buttons (hold to keep going, or the ↑ ↓ keys) to take off what sold. **Clear counts** starts a section blank instead.
 - **Previous totals fill in automatically** from the day before, so actual sales and variances need no extra math.
+- **Binder-ready printout.** The top of the page is left blank for the punch holes.
 - **Preview & Print** shows the form exactly as it prints and flags any variance or missing number first.
 - **History** of saved days, plus **Export / Import backup**.
 
