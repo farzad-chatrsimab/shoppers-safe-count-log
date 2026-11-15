@@ -193,7 +193,6 @@ input[type=time].in{text-align:left;padding-right:6px}
 .totalbar .badge.ok{background:rgba(20,150,111,.22);color:#8FF0CA}
 .totalbar .badge.bad{background:rgba(255,110,118,.2);color:#FFB7BA}
 .totalbar .badge.warn{background:rgba(227,157,25,.22);color:#FFD27D}
-#summary[data-safe=receipt] .safe-manual,#summary[data-safe=manual] .safe-receipt{display:none}
 
 /* inventory panels */
 .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
@@ -1228,23 +1227,11 @@ function noticeHTML() {
 }
 
 function summaryHTML() {
-  const safeRow = k => `<div class="sum-row"><span class="dot" data-st="safe.${k}.status"></span><span class="n">#${SAFE[k].n} ${SAFE[k].short}</span><span class="v" data-out="safe.${k}.total" data-empty="—"></span></div>`;
   const varLine = (k, plainNum) => `<div class="sum-row"><span class="dot" data-st="${k}.status"></span><span class="n">${NAMES[k]}</span><span class="v" data-out="${k}.variance" data-f="${plainNum ? 'plainSigned' : 'signed'}" data-empty="—"></span></div>`;
   return `<div class="sum">
     <div class="sum-top">
       <div class="sum-tl"><div class="k">Day summary</div><div class="d" id="sum-date"></div><div class="prog-t" id="prog-t"></div></div>
       <div class="ring" id="ring" title="Sections that balance"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rt" cx="22" cy="22" r="18"/><circle class="rv" id="ring-v" cx="22" cy="22" r="18"/></svg><span id="ring-n">0%</span></div>
-    </div>
-    <div class="sum-sec">
-      <div class="sum-h"><span>Safe</span><em class="safe-manual">float <b data-out="target"></b></em></div>
-      <div class="safe-manual">${SAFE_KEYS.map(safeRow).join('')}</div>
-      <div class="sum-row safe-receipt"><span class="dot"></span><span class="n">TellerMate receipts</span><span></span></div>
-    </div>
-    <div class="sum-sec">
-      <div class="sum-h"><span>Deposit</span></div>
-      <div class="sum-row"><span class="dot" data-st="deposit.status"></span><span class="n">Store <b data-out="deposit.bag1" data-f="text"></b></span><span class="v" data-out="deposit.amt1" data-empty="—"></span></div>
-      <div class="sum-row"><span></span><span class="n">Post Office <b data-out="deposit.bag2" data-f="text"></b></span><span class="v" data-out="deposit.amt2" data-empty="—"></span></div>
-      <div class="sum-row total"><span></span><span class="n">Total</span><span class="v" data-out="deposit.total" data-empty="—"></span></div>
     </div>
     <div class="sum-sec">
       <div class="sum-h"><span>Variances</span><em>assumed − actual</em></div>
@@ -1367,7 +1354,6 @@ function refresh() {
   for (const el of $$('[data-safebadge]')) setHTML(el, safeBadge(C.safe[el.dataset.safebadge]));
   for (const el of $$('[data-peek]')) setHTML(el, peekHTML(el.dataset.peek));
   updateRing();
-  $('#summary').dataset.safe = log.safeMode;
   for (const p of $$('.pill[data-act="nav"]')) $('.dot', p).dataset.s = C.nav[p.dataset.k];
   const chip = $('[data-act="use-activations"]');
   if (chip) {
