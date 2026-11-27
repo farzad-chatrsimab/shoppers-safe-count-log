@@ -6,6 +6,8 @@ A small web app for filling in the store's daily **Safe Count Log**. You type in
 
 Nothing to install. It runs in Chrome or Edge, and you can also install it as an app (see below).
 
+**Nothing is saved.** The app keeps no data at all: no counts, no settings, no history. Everything you type lives only in the open page, and closing or reloading it starts a blank form. Print before you close it.
+
 ## Install it as an app
 
 The Safe Count Log is a Progressive Web App, so it can be installed and works offline once it has been opened.
@@ -14,47 +16,42 @@ The Safe Count Log is a Progressive Web App, so it can be installed and works of
 - **iPhone or iPad (Safari):** tap Share → **Add to Home Screen**.
 - **Android (Chrome):** tap ⋮ → **Install app**.
 
-It then opens in its own window, with its own icon, like any other program. Saved days are shared between the installed app and the same browser.
+It then opens in its own window, with its own icon, like any other program.
 
 ## What it does
 
 - **Safe counts.** Choose **TellerMate receipts** (the printout leaves a box in each safe count column to staple the receipt) or **Enter counts** (type coins and bills; each count is checked against the expected safe float).
 - **Daily deposit.** Store and Post Office bag numbers, amounts, total and deposit time.
 - **Lottery** (Active and In-Active Offline), **Stamps**, **Transit**, **Other** (garbage bags) and **$10 Shoppers Drug Mart coupons.** Enter the counts and the app works out the totals, actual sales and variances.
-- **Counts carry over.** A new day starts every lottery, stamps, other and transit row at the last saved count, shown in blue italics until you change it. Use the **− / +** buttons (hold to keep going, or the ↑ ↓ keys) to take off what sold. **Clear counts** starts a section blank instead.
-- **Previous totals fill in automatically** from the day before, so actual sales and variances need no extra math.
+- **− / + buttons** on every lottery, stamps, other and transit count (hold to keep going, or use the ↑ ↓ keys).
+- **Previous totals** are typed in from yesterday's sheet; the app does the rest of the math.
 - **Binder-ready printout.** The top of the page is left blank for the punch holes.
 - **Preview & Print** shows the form exactly as it prints and flags any variance or missing number first.
-- **History** of saved days, plus **Export / Import backup**.
 
 ## Daily use
 
-1. Open the link. It starts on today's date.
+1. Open the link. It starts with a blank form dated today (click the date to change it).
 2. Fill in the sections. Press **Enter** to jump to the next count. Click a section's header to fold it away; a folded section still shows its total or variance.
-3. Enter **Assumed sales** from the sales reports. The app works out **Actual sales** from the counts and shows the variance.
-4. Press **Preview & Print**, staple the TellerMate receipts if you use them, and sign.
+3. Type each section's **Previous total** from yesterday's sheet, and enter **Assumed sales** from the sales reports. The app works out **Actual sales** from the counts and shows the variance.
+4. Press **Preview & Print**, staple the TellerMate receipts if you use them, and sign. Then close the page; nothing stays behind.
 
 ## Settings
 
-- **General:** store number, expected safe float (default $3,000.00), and whether new days start with TellerMate receipts or typed counts.
+- **General:** store number, expected safe float (default $3,000.00), and whether the form starts with TellerMate receipts or typed counts.
 - **Items & prices:** the rows in Stamps, Other and Transit. Add, rename, reorder, price or remove them.
 - **Lottery:** the ticket price points counted in both lottery sections. Add or remove prices.
-- **Floats:** the till floats every new day starts with.
-- **Your data:** backup, import, the demo, and starting over.
+- **Floats:** the till floats the form starts with.
+- **Form:** clear the form, or open the demo.
 
-New days use these lists. A day you've already started keeps its own, unless you press **Use these items today too** (anything already counted is kept).
+Settings last only for the current visit. Reloading the page goes back to the built-in prices and items.
 
-## Where the data is kept
+## Privacy
 
-Everything is saved **in the browser on the computer you use**. Nothing is sent anywhere, and this repository only holds the blank app.
-
-- Each computer and browser keeps its own saved days.
-- Clearing the browser's site data deletes them, so use **Settings → Export backup** now and then.
-- To move your days to another computer, export there and **Import backup** on the new one.
+The app stores nothing: no browser storage, no cookies, no files, and nothing is sent anywhere. The only thing kept on the computer is the app itself, so it can open offline. Days saved by versions before 2.2 are never read; clear the site data in the browser if you want them gone.
 
 ## Try it
 
-Settings → **Open the demo** loads sample numbers so you can see a filled-in day and its printout. Nothing in the demo is saved.
+Settings → **Open the demo** loads sample numbers so you can see a filled-in day and its printout. The demo has two sample days so you can see the day-to-day math.
 
 ## Updating
 
@@ -63,8 +60,6 @@ The site is served by GitHub Pages from the `main` branch:
 - `index.html` is the app; `manifest.webmanifest` and `sw.js` make it installable and offline-ready; `assets/` holds the logo and icons.
 - Push a change and the link updates within a minute or two. The app always checks for a newer `index.html` when it's online.
 - If you replace a file in `assets/`, also bump `VERSION` in `sw.js` so installed copies pick it up.
-
-Saved days are not affected by updates.
 
 ## Credits
 
