@@ -628,7 +628,7 @@ dialog::backdrop{background:rgba(18,22,44,.52);-webkit-backdrop-filter:blur(3px)
 
 
 <dialog class="dlg set" id="dlg-settings" aria-label="Settings">
-  <div class="dlg-h"><div><div class="dlg-t">Settings</div><div class="dlg-s">For this visit only · nothing is saved</div></div><button type="button" class="xbtn" data-act="close" aria-label="Close" data-ic="x"></button></div>
+  <div class="dlg-h"><div><div class="dlg-t">Settings</div><div class="dlg-s">Saved in this browser · counts are never saved</div></div><button type="button" class="xbtn" data-act="close" aria-label="Close" data-ic="x"></button></div>
   <div class="set-body">
     <nav class="set-nav" id="set-nav" aria-label="Settings sections"></nav>
     <div class="set-main" id="set-main"></div>
@@ -729,9 +729,13 @@ const IC = {
 const RECEIPT_ART = svg('<path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 7.5h6M9 11h6M9 14.5h4"/>', 24, 1.5);
 
 /* ============ The form's structure ============ */
-/* Nothing is ever saved: no browser storage, cookies or files. Closing or reloading the page starts a blank form.
-   (Days saved by versions before 2.2 are left where they are and never read.) */
-const APP_VERSION = '2.2';
+/* Only Settings are saved, in this browser: store number, safe float, how safe counts start, items, prices,
+   lottery price points and floats. The day's counts, deposits and sales are never saved — reloading clears the form.
+   (Days saved by versions before 2.2 stay where they are and are never read; only their settings are picked up once.) */
+const SETTINGS_KEY = 'sdm-safe-count-log/settings';
+const OLD_KEY = 'sdm-safe-count-log/v1';
+const SETTING_FIELDS = ['storeNo', 'target', 'safeMode', 'defaults'];
+const APP_VERSION = '2.3';
 /* Safe counts are either TellerMate receipts (the printout leaves a box for each) or typed in by hand. */
 const SAFE_KEYS = ['s1', 's2', 's3', 's4'];
 const SAFE = {
@@ -1184,7 +1188,7 @@ const NAV = [['safe', 'Safe counts'], ['deposit', 'Deposit'], ['lottery', 'Lotte
 
 function noticeHTML() {
   if (log.started) return '';
-  const msg = `<b>Nothing is saved.</b> Type in the day’s counts and every total, sale and variance is worked out for you. Print before you close or reload the page — that clears the form.`;
+  const msg = `<b>Counts are never saved.</b> Type in the day’s counts and every total, sale and variance is worked out for you. Print before you close or reload the page — that clears the form. Your Settings are kept in this browser.`;
   return `<div class="notice">${IC.info}<div>${msg}</div></div>`;
 }
 
@@ -1201,7 +1205,7 @@ function summaryHTML() {
     </div>
     <div class="sum-act">
       <button type="button" class="btn primary lg block" data-act="preview">${IC.printer} Preview &amp; Print</button>
-      <div class="sum-note">${IC.shield} <span>Nothing is saved · reloading clears the form</span></div>
+      <div class="sum-note">${IC.shield} <span>Counts are never saved · reloading clears the form</span></div>
     </div>
   </div>`;
 }
@@ -1400,10 +1404,36 @@ function syncInputs() {
 function touched() {
   if (!log.started) { log.started = true; $('#content .notice')?.remove(); }
 }
-const scheduleSave = () => {};
 function setSaveState() {
-  $('#save-state').innerHTML = demo ? IC.eye + '<span>Demo</span>' : IC.shield + '<span>Nothing is saved</span>';
+  $('#save-state').innerHTML = demo ? IC.eye + '<span>Demo</span>' : IC.shield + '<span>Counts not saved</span>';
 }
+
+/* Settings — and only settings — are kept in this browser. Nothing is saved in the demo. */
+function loadSettings() {
+  try {
+    let raw = localStorage.getItem(SETTINGS_KEY);
+    let s = raw ? JSON.parse(raw) : null;
+    /* First run after the update: take over the settings (only) that older versions kept. */
+    if (!s && (raw = localStorage.getItem(OLD_KEY))) s = JSON.parse(raw)?.settings || null;
+    if (s && typeof s === 'object') for (const k of SETTING_FIELDS) if (s[k] !== undefined) store.settings[k] = s[k];
+  } catch (e) {
+    console.error('Could not read the saved settings', e);
+  }
+}
+let saveTimer = null;
+function scheduleSave() {
+  if (demo) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveSettings, 300);
+}
+function saveSettings() {
+  clearTimeout(saveTimer); saveTimer = null;
+  const out = {v: 1};
+  for (const k of SETTING_FIELDS) out[k] = store.settings[k];
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(out)); }
+  catch (e) { console.error(e); toast('Could not save the settings in this browser', 'bad'); }
+}
+const defaultSettings = () => ({storeNo: '', target: 300000, safeMode: 'receipt', defaults: defaultsFrom(template())});
 
 /* ============ Printed form ============ */
 function sheetHTML(L, c) {
@@ -1540,7 +1570,7 @@ async function doPrint() {
 }
 
 /* ============ Settings ============ */
-const SET_TABS = [['general', 'General', 'settings'], ['items', 'Items & prices', 'tag'], ['lottery', 'Lottery', 'ticket'], ['floats', 'Floats', 'bank'], ['data', 'Form', 'folder'], ['about', 'About', 'info']];
+const SET_TABS = [['general', 'General', 'settings'], ['items', 'Items & prices', 'tag'], ['lottery', 'Lottery', 'ticket'], ['floats', 'Floats', 'bank'], ['data', 'Your data', 'folder'], ['about', 'About', 'info']];
 let setTab = 'general';
 
 function openSettings(tab) {
@@ -1596,10 +1626,12 @@ const SETTINGS = {
       <label class="fl"><span>Floats</span><input class="in" data-dbind="${k}.floats.n" data-kind="count" inputmode="numeric" autocomplete="off"></label>
       <label class="fl"><span>Total</span><div class="field money"><span class="pre">$</span><input class="in" data-dbind="${k}.floats.amt" data-kind="money" inputmode="decimal" autocomplete="off"></div></label></div>`).join('')}`,
 
-  data: () => `<h3 class="st">Form</h3><p>Nothing you type is saved or sent anywhere — not the counts, not these settings. Closing or reloading the page starts a blank form with the built-in prices.</p>
-    <div class="sect"><div class="sect-t">Blank form</div><p>Clears every number on the form. Settings changes made during this visit stay until the page is closed.</p>
+  data: () => `<h3 class="st">Your data</h3><p>Settings (store number, safe float, items, prices, lottery price points and floats) are saved in this browser on this computer. The day’s counts, deposits and sales are never saved or sent anywhere: reloading the page clears them.</p>
+    <div class="sect"><div class="sect-t">Blank form</div><p>Clears every number on the form. Settings are not affected.</p>
       <button type="button" class="btn danger" data-act="clear-form">${IC.trash} Clear the form</button></div>
-    <div class="sect"><div class="sect-t">Try it with sample numbers</div><p>Opens a demo filled in from the sample Nov 1 sheet.</p>
+    <div class="sect"><div class="sect-t">Reset settings</div><p>Goes back to the built-in store setup, items, prices and floats.</p>
+      <button type="button" class="btn" data-act="reset-settings">${IC.reset} Reset settings</button></div>
+    <div class="sect"><div class="sect-t">Try it with sample numbers</div><p>Opens a demo filled in from the sample Nov 1 sheet. Nothing in the demo is saved.</p>
       <button type="button" class="btn" data-act="demo">${IC.eye} Open the demo</button></div>`,
 
   about: () => `<div class="about">
@@ -1607,7 +1639,7 @@ const SETTINGS = {
     <div class="about-t">Safe Count Log</div>
     <div class="about-v">Version ${APP_VERSION}</div>
     <div class="dev-card"><div class="dev-av">FC</div><div><div class="dev-k">Designed &amp; developed by</div><div class="dev-n">Farzad Chatrsimab</div></div></div>
-    <p>Made for the Shoppers Drug Mart cash office: type in the day's counts, let the app do the math, and print the finished Safe Count Log. Nothing you enter is saved or sent anywhere.</p>
+    <p>Made for the Shoppers Drug Mart cash office: type in the day's counts, let the app do the math, and print the finished Safe Count Log. Settings stay in this browser; the day’s numbers are never saved or sent anywhere.</p>
   </div>`,
 };
 
@@ -1627,6 +1659,7 @@ function renderSettings() {
 /* After an item or price-point change: refresh a form that has nothing in it yet, redraw Settings. */
 function defaultsChanged() {
   if (!log.started) { log = newLog(curDate); render(); }
+  scheduleSave();
   const scroll = $('#set-main').scrollTop;
   renderSettings();
   $('#set-main').scrollTop = scroll;
@@ -1687,8 +1720,9 @@ document.addEventListener('input', e => {
     if (Number.isNaN(v)) { el.classList.add('invalid'); return; }
     el.classList.remove('invalid');
     set(store.settings.defaults, el.dataset.dbind, v);
-    /* A day that hasn't been started yet picks the new defaults up straight away. */
+    /* A form with nothing in it yet picks the new defaults up straight away. */
     if (!log.started) { log = newLog(curDate); render(); }
+    scheduleSave();
     return;
   }
   if (!el.matches('#content [data-bind]')) return;
@@ -1801,7 +1835,7 @@ document.addEventListener('click', e => {
   switch (b.dataset.act) {
     case 'safe-mode':
       /* Saved with the day and carried to the next new day, so a store picks it once. */
-      if (log.safeMode !== k) { log.safeMode = k; store.settings.safeMode = k; touched(); renderCard('safe'); }
+      if (log.safeMode !== k) { log.safeMode = k; store.settings.safeMode = k; scheduleSave(); touched(); renderCard('safe'); }
       break;
     case 'safe-tab': ui.safeTab = k; renderCard('safe'); break;
     case 'safe-clear': {
@@ -1827,6 +1861,7 @@ document.addEventListener('click', e => {
     case 'set-safe-default':
       store.settings.safeMode = k;
       if (!log.started) { log = newLog(curDate); render(); }
+      scheduleSave();
       renderSettings();
       break;
     case 'item-add': {
@@ -1887,6 +1922,16 @@ document.addEventListener('click', e => {
         log = newLog(curDate); $('#dlg-settings').close(); quietRing = true; render(); window.scrollTo({top: 0}); toast('Form cleared');
       }
       break;
+    case 'reset-settings':
+      if (confirm('Reset the store setup, items, prices and floats to the built-in ones?')) {
+        store.settings = defaultSettings();
+        upgradeDefaults(store.settings.defaults);
+        if (!demo) saveSettings();
+        $('#store-tag').textContent = '';
+        if (!log.started) { log = newLog(curDate); render(); } else refresh();
+        renderSettings(); toast('Settings reset');
+      }
+      break;
     case 'demo': location.href = location.pathname + '?demo'; break;
     case 'exit-demo': location.href = location.pathname; break;
     case 'close': b.closest('dialog')?.close(); break;
@@ -1900,6 +1945,7 @@ $('#date-pill').addEventListener('click', () => {
 window.addEventListener('scroll', () => requestAnimationFrame(spy), {passive: true});
 window.addEventListener('resize', () => { if ($('#dlg-preview').open) fitPreview(); });
 window.addEventListener('beforeprint', paintSheet);
+window.addEventListener('pagehide', () => { if (saveTimer) saveSettings(); });
 new ResizeObserver(() => document.documentElement.style.setProperty('--top-h', topHeight() + 'px')).observe($('#top'));
 
 /* ============ Demo data (the Nov 1 sample sheet) ============ */
@@ -1949,6 +1995,7 @@ function init() {
   $('#summary').innerHTML = summaryHTML();
 
   if (demo) { store = demoStore(); curDate = '2026-11-01'; $('#demo-banner').hidden = false; }
+  else loadSettings();
   if (!store.settings.defaults) store.settings.defaults = defaultsFrom(template());
   upgradeDefaults(store.settings.defaults);
   countUp = true;
