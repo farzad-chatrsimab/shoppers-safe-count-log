@@ -362,13 +362,21 @@ dialog::backdrop{background:rgba(18,22,44,.52);-webkit-backdrop-filter:blur(3px)
   .date-pill{min-width:0;flex:1;gap:8px;padding:0 12px}
   #date-text .d-l{display:none}
   #date-text .d-s{display:inline}
-  .card-b{padding:16px}
+  .card-h,.card-b{padding:16px}
   .rl{grid-template-columns:minmax(0,1fr) 140px}
   .set-grid,.dep-f{grid-template-columns:1fr}
+}
+/* Small phones: the header switches (TellerMate receipts / Enter counts) drop their icons so both labels fit. */
+@media (max-width:370px){
+  .card-h .seg button{flex:1 1 auto;padding:0 10px}
+  .card-h .seg button svg{display:none}
 }
 @media (max-width:360px){
   #date-ic{display:none}
   .date-pill{font-size:13.5px;gap:6px;padding:0 10px}
+}
+@media (max-width:340px){
+  .card-h .seg button{font-size:12.5px;padding:0 8px}
 }
 
 /* ============ Collapsible sections ============ */
@@ -764,7 +772,7 @@ const RECEIPT_ART = svg('<path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 7
 const SETTINGS_KEY = 'sdm-safe-count-log/settings';
 const OLD_KEY = 'sdm-safe-count-log/v1';
 const SETTING_FIELDS = ['storeNo', 'target', 'safeMode', 'festive', 'defaults'];
-const APP_VERSION = '2.4.1';
+const APP_VERSION = '2.4.2';
 /* Safe counts are either TellerMate receipts (the printout leaves a box for each) or typed in by hand. */
 const SAFE_KEYS = ['s1', 's2', 's3', 's4'];
 const SAFE = {
