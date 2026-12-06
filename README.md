@@ -28,6 +28,7 @@ It then opens in its own window, with its own icon, like any other program.
 - **Day summary** of every variance, with a green dot for each section that balances.
 - **Preview & Print** shows the form exactly as it prints and flags any variance or missing number first.
 - **Binder-ready printout.** The top of the page is left blank for the punch holes.
+- **Holiday theme.** From **December 1 to January 6** the app gets gentle snow, a string of lights and a seasonal greeting ("Merry Christmas" through Boxing Day, then "Happy New Year"). It turns itself on and off every year, never appears on the printout, and can be switched off in Settings.
 
 ## Daily use
 
@@ -40,7 +41,7 @@ It then opens in its own window, with its own icon, like any other program.
 
 Set these up once per computer. They are saved in the browser and used every time the app opens.
 
-- **General:** store number, expected safe float (default $3,000.00), and whether the form starts with TellerMate receipts or typed counts.
+- **General:** store number, expected safe float (default $3,000.00), whether the form starts with TellerMate receipts or typed counts, and the holiday theme (On/Off).
 - **Items & prices:** the rows in Stamps, Other and Transit. Add, rename, reorder, price or remove them.
 - **Lottery:** the ticket price points counted in both lottery sections. Add or remove prices.
 - **Floats:** the till floats the form starts with.
@@ -52,7 +53,7 @@ A change shows up on the form straight away. If you've already started typing co
 
 | | Saved? |
 |---|---|
-| Store number, safe float, items, prices, lottery price points, floats | **Yes**, in this browser on this computer only |
+| Store number, safe float, items, prices, lottery price points, floats, holiday theme on/off | **Yes**, in this browser on this computer only |
 | Safe counts, deposit, lottery, stamps, transit, other and coupon numbers | **Never**. Cleared when the page is closed or reloaded |
 | Anything sent over the internet | **Nothing**. There are no accounts, no servers and no tracking |
 
