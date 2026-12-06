@@ -28,7 +28,7 @@ It then opens in its own window, with its own icon, like any other program.
 - **Day summary** of every variance, with a green dot for each section that balances.
 - **Preview & Print** shows the form exactly as it prints and flags any variance or missing number first.
 - **Binder-ready printout.** The top of the page is left blank for the punch holes.
-- **Holiday theme.** From **December 1 to January 6** the app gets gentle snow, a string of lights and a seasonal greeting ("Merry Christmas" through Boxing Day, then "Happy New Year"). It turns itself on and off every year, never appears on the printout, and can be switched off in Settings.
+- **Holiday theme.** From **December 1 to January 6** the app gets gentle snow, a string of lights and a seasonal greeting ("Merry Christmas" through Boxing Day, then "Happy New Year"). The Day summary becomes a snowy night with a countdown to Christmas and New Year, and a gold star tops its ring once every section balances. The status dots turn into little ornaments, each section gets a sprig of holly, and a snowy pine forest lines the bottom of the page. It turns itself on and off every year, never appears on the printout, and can be switched off in Settings.
 
 ## Daily use
 
