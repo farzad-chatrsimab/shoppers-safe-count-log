@@ -57,7 +57,10 @@ h2{margin:0;font:inherit}
 .date-pill{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;height:40px;min-width:270px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.15);color:#fff;font-weight:700;font-size:14.5px;letter-spacing:-.005em;transition:background .15s}
 .date-pill:hover{background:rgba(255,255,255,.24)}
 .date-pill input{position:absolute;left:0;bottom:0;width:100%;height:100%;opacity:0;pointer-events:none;border:0;padding:0}
-.today-tag{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:#fff;color:var(--red);padding:2px 7px;border-radius:999px}
+#date-ic{flex:none;display:flex}
+#date-text{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#date-text .d-s{display:none}
+.today-tag{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:#fff;color:var(--red);padding:2px 7px;border-radius:999px}
 .today-btn{height:40px;padding:0 12px;border-radius:11px;border:1px solid rgba(255,255,255,.26);background:transparent;color:#fff;font-weight:600;font-size:13px}
 .today-btn:hover{background:rgba(255,255,255,.14)}
 .save-state{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;opacity:.92;margin-right:6px;white-space:nowrap}
@@ -356,10 +359,16 @@ dialog::backdrop{background:rgba(18,22,44,.52);-webkit-backdrop-filter:blur(3px)
 }
 @media (max-width:560px){
   .appbar-in,.secnav-in,.layout,.demo-in{padding-left:16px;padding-right:16px}
-  .date-pill{min-width:0;flex:1}
+  .date-pill{min-width:0;flex:1;gap:8px;padding:0 12px}
+  #date-text .d-l{display:none}
+  #date-text .d-s{display:inline}
   .card-b{padding:16px}
   .rl{grid-template-columns:minmax(0,1fr) 140px}
   .set-grid,.dep-f{grid-template-columns:1fr}
+}
+@media (max-width:360px){
+  #date-ic{display:none}
+  .date-pill{font-size:13.5px;gap:6px;padding:0 10px}
 }
 
 /* ============ Collapsible sections ============ */
@@ -755,7 +764,7 @@ const RECEIPT_ART = svg('<path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 7
 const SETTINGS_KEY = 'sdm-safe-count-log/settings';
 const OLD_KEY = 'sdm-safe-count-log/v1';
 const SETTING_FIELDS = ['storeNo', 'target', 'safeMode', 'festive', 'defaults'];
-const APP_VERSION = '2.4';
+const APP_VERSION = '2.4.1';
 /* Safe counts are either TellerMate receipts (the printout leaves a box for each) or typed in by hand. */
 const SAFE_KEYS = ['s1', 's2', 's3', 's4'];
 const SAFE = {
@@ -1233,7 +1242,8 @@ function summaryHTML() {
 /* ============ Render & refresh ============ */
 function render() {
   const isToday = curDate === todayISO();
-  $('#date-text').textContent = fmtLong(curDate);
+  // Full date on wide screens, "Sat, Dec 5, 2026" on phones (CSS picks one).
+  $('#date-text').innerHTML = `<span class="d-l">${fmtLong(curDate)}</span><span class="d-s">${fmtMed(curDate)}</span>`;
   $('#today-tag').hidden = !isToday;
   $('#today-btn').hidden = isToday;
   $('#date-input').value = curDate;
